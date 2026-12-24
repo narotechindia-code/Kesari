@@ -1,0 +1,31 @@
+# Build & Tooling
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+dist/
+*.log
+
+# Secrets, Credentials & Signing Keys (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+.wrangler/
+**/.wrangler/
+Credentials/
+android/key.properties
+android/local.properties
+android/app/*.jks
+android/app/*.keystore
+android/app/google-services.json
+lib/core/security/app_auth_signer.dart
+.claude/sessions/
+.codex/sessions/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
