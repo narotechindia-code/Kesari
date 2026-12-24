@@ -272,7 +272,7 @@ main {
 
 .hero-frame {
   position: relative;
-  min-height: clamp(460px, 68vh, 720px);
+  min-height: clamp(460px, 64vh, 660px);
   border-radius: var(--radius-hero);
   background: radial-gradient(
     140% 110% at 50% 0%,
@@ -282,7 +282,7 @@ main {
     #ff9933 108%
   );
   overflow: hidden;
-  padding: clamp(28px, 5vw, 64px);
+  padding: clamp(28px, 5vw, 56px) clamp(24px, 5vw, 64px) clamp(52px, 7vw, 84px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -681,7 +681,8 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  color: #141414;
+  color: #f4f4f5;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
 }
 
 .thinking-bottom p {
@@ -707,6 +708,7 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 10px;
