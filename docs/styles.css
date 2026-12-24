@@ -236,15 +236,100 @@ main {
 }
 
 /* ============================================================
-   SECTION 1: INSET-TO-FULL-BLEED HERO WITH SCROLL EXPANSION
+   SECTION 1: GRID BACKGROUND, LIQUID DRIP & SCROLL-EXPANDING HERO
    ============================================================ */
 .hero-section {
+  position: relative;
   padding: 36px 0 64px;
+  overflow: hidden;
+}
+
+/* Subtle architectural grid backdrop behind the hero */
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 85% 78% at 50% 28%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 28%, #000 30%, transparent 100%);
+  overflow: hidden;
+}
+
+/* Slow, calm saffron liquid drip accents gliding down grid columns */
+.liquid-drip {
+  position: absolute;
+  top: -140px;
+  width: 2px;
+  height: 110px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 153, 51, 0.55) 75%, rgba(255, 153, 51, 0.95) 100%);
+  box-shadow: 0 0 10px rgba(255, 153, 51, 0.35);
+  animation: dripFall 9.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.liquid-drip::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 55% 55% / 40% 40% 60% 60%;
+  background: var(--accent);
+}
+
+.liquid-drip.d1 { left: 16%; animation-duration: 10.5s; animation-delay: -1.5s; }
+.liquid-drip.d2 { left: 36%; animation-duration: 12s;   animation-delay: -5.2s; }
+.liquid-drip.d3 { left: 64%; animation-duration: 11s;   animation-delay: -3.4s; }
+.liquid-drip.d4 { left: 84%; animation-duration: 13s;   animation-delay: -7.0s; }
+
+@keyframes dripFall {
+  0% {
+    transform: translateY(-20px) scaleY(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(720px) scaleY(1.15);
+    opacity: 0;
+  }
+}
+
+/* Slow liquid-drip entrance reveal (calm, never fast) */
+.hero-wordmark-row,
+.hero-stage {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-wordmark-row {
   text-align: center;
   padding: 12px 0 28px;
+  animation: liquidReveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes liquidReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.985);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
 }
 
 .hero-wordmark {
@@ -263,11 +348,13 @@ main {
   font-weight: 500;
   color: var(--ink-muted);
   letter-spacing: -0.015em;
+  animation: liquidReveal 3.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-stage {
   perspective: 900px;
   margin-top: 28px;
+  animation: liquidReveal 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 
 .hero-frame {
@@ -395,10 +482,11 @@ main {
 }
 
 /* ============================================================
-   SECTION 2: HIGH-CONTRAST BLACK CARD TRACK (SCROLL REVEAL)
+   SECTION 2: EDGE-TO-EDGE INFINITE RIGHT-TO-LEFT CARD LOOP
    ============================================================ */
 .gallery-section {
   padding: 56px 0 72px;
+  overflow: hidden;
 }
 
 .editorial-head {
@@ -420,23 +508,36 @@ main {
   color: var(--ink-muted);
 }
 
-.card-track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(290px, 360px);
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 14px;
-  scrollbar-width: none;
+.marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding: 6px 0 16px;
 }
 
-.card-track::-webkit-scrollbar {
-  display: none;
+.marquee-track {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: max-content;
+  animation: marqueeLoop 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .bcard {
-  scroll-snap-align: start;
+  flex: 0 0 336px;
   background: #000000;
   color: #ffffff;
   border-radius: var(--radius-card);
@@ -450,23 +551,11 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@supports (animation-timeline: view()) {
-  .bcard {
-    animation: cardDrift linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 42%;
-  }
-}
-
-@keyframes cardDrift {
-  from {
-    opacity: 0.35;
-    transform: translateY(38px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.bcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .bcard-label {
@@ -478,15 +567,15 @@ main {
 }
 
 .bcard-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
   background: rgba(255, 153, 51, 0.16);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 18px;
+  flex-shrink: 0;
 }
 
 .bcard-kpi {
@@ -691,37 +780,6 @@ main {
   font-weight: 600;
 }
 
-/* Floating Bottom Pill CTA */
-.floating-cta {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  min-height: 54px;
-  padding: 0 28px;
-  border-radius: var(--radius-pill);
-  background: rgba(18, 18, 20, 0.88);
-  color: #ffffff;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.floating-cta:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  transform: translateX(-50%) translateY(-2px);
-}
-
 /* Releases & 404 */
 .release-card {
   background: var(--surface);
@@ -769,7 +827,7 @@ main {
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
-  padding: 26px 0 96px;
+  padding: 24px 0;
 }
 
 .footer-inner {
